@@ -214,8 +214,9 @@ UpdateInfoBoxNextDistance(InfoBoxData &data) noexcept
   data.SetValueColor(task_stats.inside_oz ? 3 : 0);
 
   if (basic.track_available) {
-    Angle bd = vector_remaining.bearing - basic.track;
-    data.SetCommentFromBearingDifference(bd);
+    char dist[9];
+    sprintf(dist, "%5.1f mi", vector_remaining.distance/1000/1.609);
+    data.SetComment(dist);
   } else
     data.SetCommentInvalid();
 }
@@ -782,6 +783,7 @@ void
 UpdateInfoBoxNextETEVMG(InfoBoxData &data) noexcept
 {
   const TaskStats &task_stats = CommonInterface::Calculated().task_stats;
+  const NMEAInfo &basic = CommonInterface::Basic();
 
   FloatDuration duration;
   if (!VmgDuration(task_stats.current_leg.remaining, duration)) {
@@ -789,7 +791,23 @@ UpdateInfoBoxNextETEVMG(InfoBoxData &data) noexcept
     return;
   }
 
-  data.SetValueFromTimeTwoLines(duration);
+  const auto d = task_stats.current_leg.remaining.GetDistance();
+  const auto v = basic.ground_speed;
+
+  if (!task_stats.task_valid ||
+      v <= 0) {
+    data.SetInvalid();
+    return;
+  }
+
+  data.SetValueFromTimeTwoLines(FloatDuration{d / v});
+
+  const BrokenTime &now_local = CommonInterface::Calculated().date_time_local;
+  if (now_local.IsPlausible()) {
+    const std::chrono::seconds dd{long(d/v)};
+    const BrokenTime t = now_local + dd;
+    data.FmtComment("{:02}:{:02}", t.hour, t.minute);
+  }
 }
 
 void
