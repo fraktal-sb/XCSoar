@@ -41,6 +41,5 @@ build/local-config.mk
 compile_commands.json
 messages.mo
 po/*.mo
-
-XCSoar.cbp
-XCSoar.layout
+/XCSoar.cbp
+/XCSoar.layout
