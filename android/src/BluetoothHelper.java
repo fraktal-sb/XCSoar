@@ -482,7 +482,7 @@ final class BluetoothHelper
     requestConnectPermission(null);
 
     BluetoothDevice connected = findConnectedLeDevice(device);
-    if (connected != null) {
+    if (connected != null && addressEquals(connected, address)) {
       device = connected;
       Log.i(TAG, "BLE serial " + address + " using connected " +
             device.getAddress());
